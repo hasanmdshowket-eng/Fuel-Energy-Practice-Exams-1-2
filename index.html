@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 9 Fuel Energy Practice Exam</title>
+    <!-- Tailwind CSS for Vivid UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Docx.js for Word Document Generation -->
+    <script src="https://unpkg.com/docx@7.1.0/build/index.js"></script>
+    <!-- FileSaver.js for saving files -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    
+    <style>
+        /* Requested Font Family */
+        body {
+            font-family: 'Times New Roman', Times, serif;
+        }
+        
+        /* Vivid UI Accents */
+        .gradient-header {
+            background: linear-gradient(135deg, #0f766e 0%, #0ea5e9 100%);
+        }
+        
+        .btn-vivid {
+            background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-vivid:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        }
+
+        .card-hover:hover {
+            border-color: #0ea5e9;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .hint-box {
+            background-color: #ecfdf5;
+            border-left: 4px solid #10b981;
+            display: none; /* Hidden by default */
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0f766e; 
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="gradient-header text-white p-6 shadow-lg">
+        <div class="max-w-5xl mx-auto">
+            <h1 class="text-3xl font-bold mb-2">Fuel Energy Practice Exam</h1>
+            <p class="text-lg opacity-90">Grade 9 Bilingual Program • Thailand</p>
+            
+            <div class="mt-6 bg-white/10 backdrop-blur-md p-4 rounded-lg flex flex-col md:flex-row gap-4 items-center">
+                <div class="flex-grow w-full">
+                    <label class="block text-sm mb-1 font-bold">Student Name:</label>
+                    <input type="text" id="studentName" placeholder="Enter your full name" class="w-full p-2 rounded text-gray-800 border-none focus:ring-2 focus:ring-yellow-400 outline-none font-sans">
+                </div>
+                <div class="flex-grow w-full">
+                    <label class="block text-sm mb-1 font-bold">Student ID:</label>
+                    <input type="text" id="studentId" placeholder="Enter ID" class="w-full p-2 rounded text-gray-800 border-none focus:ring-2 focus:ring-yellow-400 outline-none font-sans">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-5xl mx-auto w-full mt-6 px-4">
+        <div class="flex space-x-4 border-b-2 border-gray-200">
+            <button onclick="switchTab('set1')" id="tab-set1" class="pb-2 px-4 font-bold text-teal-700 border-b-4 border-teal-600 text-lg">Set 1: MCQs (25)</button>
+            <button onclick="switchTab('set2')" id="tab-set2" class="pb-2 px-4 font-bold text-gray-500 hover:text-teal-600 text-lg">Set 2: Open-Ended (15)</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-5xl mx-auto w-full p-4 pb-20">
+        
+        <!-- Set 1 Container -->
+        <div id="set1-container" class="space-y-8 animate-fade-in">
+            <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 mb-6">
+                <h2 class="font-bold text-xl text-blue-800">Instructions: Set 1</h2>
+                <p class="text-blue-700">Select the best answer. This section covers 50% Knowledge and 50% Calculation/Analysis.</p>
+            </div>
+            <!-- MCQ Items Injected Here -->
+        </div>
+
+        <!-- Set 2 Container -->
+        <div id="set2-container" class="space-y-8 hidden">
+            <div class="bg-orange-50 p-4 rounded-lg border border-orange-200 mb-6">
+                <h2 class="font-bold text-xl text-orange-800">Instructions: Set 2</h2>
+                <p class="text-orange-700">Provide short answers (1-2 sentences or calculation results). Pay attention to keywords.</p>
+            </div>
+            <!-- Open Ended Items Injected Here -->
+        </div>
+
+    </main>
+
+    <!-- Footer / Action Bar -->
+    <footer class="fixed bottom-0 w-full bg-white border-t shadow-[0_-5px_15px_rgba(0,0,0,0.1)] p-4 z-50">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <div class="text-sm text-gray-500 hidden md:block">
+                Progress: <span id="progress-text">0</span>/40 Answered
+            </div>
+            <button onclick="gradeExam()" class="btn-vivid text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg">
+                Submit & Auto-Grade
+            </button>
+        </div>
+    </footer>
+
+    <!-- Results Modal -->
+    <div id="resultsModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 overflow-y-auto p-4">
+        <div class="bg-white rounded-xl max-w-3xl w-full p-8 shadow-2xl my-8 relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-800 text-2xl">&times;</button>
+            
+            <h2 class="text-3xl font-bold text-teal-800 mb-4 border-b pb-2">Grading Report</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-teal-50 p-4 rounded-lg text-center">
+                    <div class="text-sm text-teal-600 font-bold uppercase">Total Score</div>
+                    <div class="text-4xl font-bold text-teal-800" id="finalScore">0%</div>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-lg text-center">
+                    <div class="text-sm text-blue-600 font-bold uppercase">MCQ Correct</div>
+                    <div class="text-4xl font-bold text-blue-800" id="mcqScore">0/25</div>
+                </div>
+                <div class="bg-orange-50 p-4 rounded-lg text-center">
+                    <div class="text-sm text-orange-600 font-bold uppercase">Open-Ended Check</div>
+                    <div class="text-4xl font-bold text-orange-800" id="openScore">0/15</div>
+                    <div class="text-xs text-orange-600 mt-1">(Keyword Match)</div>
+                </div>
+            </div>
+
+            <div class="bg-gray-100 p-6 rounded-lg mb-6 text-center">
+                <h3 class="font-bold text-lg mb-2">Download Official Answer Sheet</h3>
+                <p class="text-sm text-gray-600 mb-4">Download a .docx file with your answers, the correct keys, and a detailed grading breakdown.</p>
+                <button onclick="generateDocx()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded shadow flex items-center justify-center mx-auto gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                    Download Report (.docx)
+                </button>
+            </div>
+
+            <div id="detailed-feedback" class="max-h-60 overflow-y-auto border rounded p-4 text-sm space-y-2">
+                <!-- Feedback injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        // Categories: K = Knowledge, A = Analytical/Math
+        
+        const mcqData = [
+            // Knowledge Based (Coal)
+            { id: 1, type: 'K', q: "Which province is the Mae Moh Power Plant located in?", options: ["Rayong", "Lampang", "Krabi", "Chachoengsao"], a: 1, hint: "It is located in the Northern region of Thailand." },
+            { id: 2, type: 'K', q: "What is the primary fuel used by the Mae Moh Power Plant?", options: ["Imported Coal", "Natural Gas", "Lignite", "Heavy Oil"], a: 2, hint: "It is a specific type of coal found domestically in the North." },
+            { id: 3, type: 'K', q: "Which of the following is an Independent Power Producer (IPP) located in Rayong?", options: ["Mae Moh", "Krabi Plant", "BLCP", "Bang Pakong"], a: 2, hint: "This plant operates in an industrial complex and uses imported coal." },
+            // Analytical/Math (Coal)
+            { id: 4, type: 'A', q: "Based on the data, if the Mae Moh plant operates at its minimum listed capacity (2,180 MW) and Gheco-One at its minimum (660 MW), what is their combined output?", options: ["2,840 MW", "3,100 MW", "2,500 MW", "1,880 MW"], a: 0, hint: "Add 2,180 + 660." },
+            { id: 5, type: 'A', q: "The BLCP plant has a maximum capacity of ~1,434 MW while Tha Toom has 300 MW. Approximately how many times larger is BLCP than Tha Toom?", options: ["2 times", "3 times", "4.78 times", "10 times"], a: 2, hint: "Divide 1434 by 300." },
+            // Knowledge (Gas)
+            { id: 6, type: 'K', q: "According to 2014 data, natural gas accounted for approximately what percentage of Thailand's fuel use?", options: ["40%", "50%", "64%", "75%"], a: 2, hint: "It forms the backbone of non-coal energy supply, well over half." },
+            { id: 7, type: 'K', q: "Which technology do most natural gas plants in Thailand utilize for higher efficiency?", options: ["Simple Cycle", "Combined Cycle Gas Turbine (CCGT)", "Steam Turbine", "Nuclear Fission"], a: 1, hint: "It combines gas and steam turbines." },
+            { id: 8, type: 'K', q: "Which EGAT natural gas plant is located in Ayutthaya?", options: ["Wang Noi", "South Bangkok", "Chana", "Nam Phong"], a: 0, hint: "This plant has Blocks 1-4 and a capacity of 2,660 MW." },
+            // Analytical/Math (Gas)
+            { id: 9, type: 'A', q: "If Natural Gas is 64% and Diesel/Fuel Oil is 1%, what percentage remains for all other sources (Coal, Hydro, Renewables)?", options: ["25%", "30%", "35%", "45%"], a: 2, hint: "Subtract 64 + 1 from 100." },
+            { id: 10, type: 'A', q: "Compare the capacity of Wang Noi (2,660 MW) and South Bangkok (1,588 MW). What is the difference in capacity?", options: ["1,072 MW", "1,122 MW", "950 MW", "1,200 MW"], a: 0, hint: "Subtract 1588 from 2660." },
+            { id: 11, type: 'A', q: "The Ratchaburi IPP plant has a capacity of 3,461 MW. If it runs at 50% efficiency, how much power is generated?", options: ["1,500 MW", "1,730.5 MW", "2,000 MW", "3,461 MW"], a: 1, hint: "Divide 3,461 by 2." },
+            // Knowledge (Renewable)
+            { id: 12, type: 'K', q: "Which renewable source accounts for the largest share (60.7%) of renewable electricity?", options: ["Solar", "Wind", "Biomass", "Hydropower"], a: 2, hint: "It uses agricultural residue like husk and bagasse." },
+            { id: 13, type: 'K', q: "Where is the major 'Floating Solar' project located?", options: ["Bhumibol Dam", "Sirindhorn Dam", "Chulabhorn Dam", "Bang Lang Dam"], a: 1, hint: "Located in Ubon Ratchathani, operational in 2021." },
+            { id: 14, type: 'K', q: "Which province hosts the Korat Wind Farm?", options: ["Chaiyaphum", "Phetchabun", "Nakhon Ratchasima", "Phuket"], a: 2, hint: "Often referred to as 'Korat'." },
+            // Analytical/Math (Renewable)
+            { id: 15, type: 'A', q: "Calculate the total capacity of the three wind farms in Nakhon Ratchasima: Korat Wind Farm (207 MW), Huay Bong 2 (103.5 MW), and Huay Bong 3 (103.5 MW).", options: ["350 MW", "414 MW", "500 MW", "207 MW"], a: 1, hint: "207 + 103.5 + 103.5." },
+            { id: 16, type: 'A', q: "The Sirindhorn Dam Floating Solar generates 45 MW. How many such plants are needed to equal the capacity of the Lopburi Solar Farm (84 MW) roughly?", options: ["1 plant", "Approx 2 plants", "5 plants", "10 plants"], a: 1, hint: "45 x 2 = 90, which is close to 84." },
+            { id: 17, type: 'A', q: "EGAT has 25 hydropower plants. If the top 3 (Bhumibol, Sirikit, Srinagarind) total roughly 2,000 MW, what does this suggest about the remaining 22 plants?", options: ["They are all very large.", "They are likely smaller in capacity.", "They do not exist.", "They use coal."], a: 1, hint: "Total hydro is >3484. If 3 plants take up 2000, the rest share ~1400." },
+            // Mixed/General
+            { id: 18, type: 'K', q: "What was the goal of PDP2015 regarding natural gas?", options: ["Increase dependency significantly.", "Reduce dependency gradually.", "Eliminate it completely immediately.", "Use only imported gas."], a: 1, hint: "The plan aimed to diversify fuel sources by 2036." },
+            { id: 19, type: 'K', q: "Which plant type uses 'heat from the earth’s interior'?", options: ["Biomass", "Geothermal", "Combined Cycle", "Pumped Storage"], a: 1, hint: "There is only one small plant of this type in Chiang Mai." },
+            { id: 20, type: 'K', q: "Which EGAT dam in the Northeast is a 'Pumped Storage' facility?", options: ["Ubol Ratana", "Lam Ta Khong", "Pak Mun", "Nam Pung"], a: 1, hint: "Located in Nakhon Ratchasima with 500 MW capacity." },
+            // Advanced Math
+            { id: 21, type: 'A', q: "If the total EGAT Diesel capacity is 30.4 MW and Bo Thong provides 10.0 MW, what fraction of diesel power does Bo Thong provide?", options: ["Exactly half", "Roughly one-third", "One-tenth", "90%"], a: 1, hint: "10 is about 33% of 30." },
+            { id: 22, type: 'A', q: "Bang Pakong has 1,338 MW (CCPP) and 4,385 MW (Thermal). What is the total potential capacity of this site?", options: ["5,723 MW", "3,000 MW", "4,385 MW", "1,338 MW"], a: 0, hint: "Sum the CCPP and Thermal units." },
+            { id: 23, type: 'A', q: "A biomass plant produces 10 MW. If a coal plant produces 1,000 MW. What is the ratio of Biomass to Coal capacity?", options: ["1:10", "1:100", "1:1000", "1:50"], a: 1, hint: "1000 divided by 10." },
+            { id: 24, type: 'K', q: "Which region contains the Bhumibol and Sirikit dams?", options: ["Southern", "Eastern", "Northern", "Western"], a: 2, hint: "Located in Tak and Uttaradit provinces." },
+            { id: 25, type: 'A', q: "If wind power is 207 MW and Solar is 84 MW in a specific comparison, by how much does Wind exceed Solar?", options: ["123 MW", "100 MW", "50 MW", "It is less"], a: 0, hint: "Subtract 84 from 207." }
+        ];
+
+        const openData = [
+            // Knowledge
+            { id: 26, q: "Name the two major Independent Power Producers (IPPs) located in the Rayong industrial zone.", hint: "One starts with B, the other with G.", key: ["BLCP", "Gheco-One", "Gheco"] },
+            { id: 27, q: "What specific fuel is used by the Mae Moh power plant?", hint: "A type of coal.", key: ["Lignite"] },
+            { id: 28, q: "Which renewable energy source uses agricultural residue like husk and bagasse?", hint: "It starts with B.", key: ["Biomass"] },
+            { id: 29, q: "Which province hosts the Fang Geothermal Plant?", hint: "A northern province known for mountains.", key: ["Chiang Mai"] },
+            { id: 30, q: "What is the name of the dam in Surat Thani with a capacity of 240 MW?", hint: "Starts with R.", key: ["Rajaprabha"] },
+            { id: 31, q: "Which fuel accounts for approximately 64% of Thailand's total generation in 2014?", hint: "It is a gas.", key: ["Natural Gas", "Gas"] },
+            { id: 32, q: "Name the EGAT power plant located in Khon Kaen.", hint: "Starts with N.", key: ["Nam Phong"] },
+            { id: 33, q: "What does CCGT stand for?", hint: "Combined C... G... T...", key: ["Combined Cycle Gas Turbine"] },
+            
+            // Analytical / Math
+            { id: 34, q: "Calculate the total capacity of the two units at Chana Power Plant (Blocks 1-2) if the total is listed as 1,476 MW.", hint: "The answer is in the question text.", key: ["1476", "1,476"] },
+            { id: 35, q: "If you combine the capacity of Bo Thong (10 MW) and Su-ngai Kolok (8 MW), what is the total Diesel capacity?", hint: "Simple addition.", key: ["18", "18 MW"] },
+            { id: 36, q: "The Bhumibol Dam (779.2 MW) is approximately how much larger than Sirikit Dam (500 MW)?", hint: "Subtract 500 from 779.2.", key: ["279.2", "279"] },
+            { id: 37, q: "Why are major IPP coal plants like BLCP located near the coast in Rayong?", hint: "Think about how they get their fuel (Imported Coal).", key: ["Import", "Shipping", "Port", "Transport", "Sea"] },
+            { id: 38, q: "If Solar power is available only during the day, what type of plant (Coal or Gas) is often needed to provide power at night?", hint: "Base load power.", key: ["Base load", "Coal", "Gas", "Thermal", "Backup"] },
+            { id: 39, q: "Identify the region with the highest concentration of large Hydropower dams based on the text.", hint: "Kanchanaburi is in the West, but many are in the North.", key: ["North", "Western", "West"] },
+            { id: 40, q: "According to PDP2015, Thailand wants to reduce gas dependency. Name one alternative energy source mentioned to be introduced by 2036.", hint: "It is a controversial source starting with N.", key: ["Nuclear"] }
+        ];
+
+        // --- RENDER FUNCTIONS ---
+
+        function init() {
+            renderMCQs();
+            renderOpenEnded();
+        }
+
+        function renderMCQs() {
+            const container = document.getElementById('set1-container');
+            mcqData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-lg shadow card-hover border border-gray-100 transition-all";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="bg-teal-100 text-teal-800 text-xs font-bold px-2 py-1 rounded uppercase tracking-wide">Q${item.id} • ${item.type === 'K' ? 'Knowledge' : 'Analytical'}</span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-4 text-gray-800">${item.q}</h3>
+                    <div class="space-y-3">
+                        ${item.options.map((opt, idx) => `
+                            <label class="flex items-center space-x-3 p-3 rounded border border-gray-200 cursor-pointer hover:bg-gray-50 transition">
+                                <input type="radio" name="q${item.id}" value="${idx}" class="form-radio h-5 w-5 text-teal-600 focus:ring-teal-500">
+                                <span class="text-gray-700">${['A', 'B', 'C', 'D'][idx]}. ${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div class="mt-4">
+                        <button onclick="toggleHint('hint-q${item.id}')" class="text-sm text-amber-600 font-bold underline hover:text-amber-700">Need a Hint?</button>
+                        <div id="hint-q${item.id}" class="hint-box p-3 mt-2 rounded text-sm text-gray-700 italic">
+                            Hint: ${item.hint}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderOpenEnded() {
+            const container = document.getElementById('set2-container');
+            openData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-lg shadow card-hover border border-gray-100 transition-all";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="bg-orange-100 text-orange-800 text-xs font-bold px-2 py-1 rounded uppercase tracking-wide">Q${item.id}</span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-4 text-gray-800">${item.q}</h3>
+                    <div class="mb-4">
+                        <input type="text" id="q${item.id}-input" class="w-full p-3 border border-gray-300 rounded focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 font-sans" placeholder="Type your short answer here...">
+                    </div>
+                    <div>
+                        <button onclick="toggleHint('hint-q${item.id}')" class="text-sm text-amber-600 font-bold underline hover:text-amber-700">Need a Hint?</button>
+                        <div id="hint-q${item.id}" class="hint-box p-3 mt-2 rounded text-sm text-gray-700 italic">
+                            Hint: ${item.hint}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // --- UTILITY FUNCTIONS ---
+
+        function switchTab(tab) {
+            document.getElementById('set1-container').classList.add('hidden');
+            document.getElementById('set2-container').classList.add('hidden');
+            document.getElementById('tab-set1').classList.replace('text-teal-700', 'text-gray-500');
+            document.getElementById('tab-set1').classList.remove('border-b-4', 'border-teal-600');
+            document.getElementById('tab-set2').classList.replace('text-teal-700', 'text-gray-500');
+            document.getElementById('tab-set2').classList.remove('border-b-4', 'border-teal-600');
+
+            document.getElementById(`${tab}-container`).classList.remove('hidden');
+            const activeTab = document.getElementById(`tab-${tab}`);
+            activeTab.classList.replace('text-gray-500', 'text-teal-700');
+            activeTab.classList.add('border-b-4', 'border-teal-600');
+        }
+
+        function toggleHint(id) {
+            const el = document.getElementById(id);
+            el.style.display = el.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // --- GRADING & LOGIC ---
+
+        let gradingResults = {
+            mcqScore: 0,
+            openScore: 0,
+            totalScore: 0,
+            details: []
+        };
+
+        function gradeExam() {
+            let mcqCorrect = 0;
+            let openCorrect = 0;
+            gradingResults.details = [];
+
+            // Grade MCQs
+            mcqData.forEach(item => {
+                const selected = document.querySelector(`input[name="q${item.id}"]:checked`);
+                const userVal = selected ? parseInt(selected.value) : -1;
+                const isCorrect = userVal === item.a;
+                if (isCorrect) mcqCorrect++;
+                
+                const userText = selected ? item.options[userVal] : "No Answer";
+                const correctText = item.options[item.a];
+
+                gradingResults.details.push({
+                    id: item.id,
+                    q: item.q,
+                    user: userText,
+                    correct: correctText,
+                    isCorrect: isCorrect,
+                    type: 'MCQ'
+                });
+            });
+
+            // Grade Open Ended (Keyword Match)
+            openData.forEach(item => {
+                const input = document.getElementById(`q${item.id}-input`).value.trim().toLowerCase();
+                let isCorrect = false;
+                
+                // Check against keywords
+                item.key.forEach(k => {
+                    if (input.includes(k.toLowerCase())) isCorrect = true;
+                });
+
+                if (isCorrect) openCorrect++;
+
+                gradingResults.details.push({
+                    id: item.id,
+                    q: item.q,
+                    user: input || "No Answer",
+                    correct: item.key.join(" OR "),
+                    isCorrect: isCorrect,
+                    type: 'Open'
+                });
+            });
+
+            gradingResults.mcqScore = mcqCorrect;
+            gradingResults.openScore = openCorrect;
+            gradingResults.totalScore = Math.round(((mcqCorrect + openCorrect) / 40) * 100);
+
+            showResults();
+        }
+
+        function showResults() {
+            document.getElementById('finalScore').textContent = gradingResults.totalScore + '%';
+            document.getElementById('mcqScore').textContent = `${gradingResults.mcqScore}/25`;
+            document.getElementById('openScore').textContent = `${gradingResults.openScore}/15`;
+            
+            const feedbackDiv = document.getElementById('detailed-feedback');
+            feedbackDiv.innerHTML = '';
+            
+            gradingResults.details.forEach(d => {
+                if(!d.isCorrect) {
+                    const div = document.createElement('div');
+                    div.className = "border-b pb-2 mb-2";
+                    div.innerHTML = `
+                        <p class="font-bold text-red-600">Q${d.id} (Incorrect)</p>
+                        <p class="text-gray-600 italic">Your Answer: ${d.user}</p>
+                        <p class="text-green-700 font-semibold">Correct: ${d.correct}</p>
+                    `;
+                    feedbackDiv.appendChild(div);
+                }
+            });
+
+            document.getElementById('resultsModal').classList.remove('hidden');
+            document.getElementById('resultsModal').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('resultsModal').classList.add('hidden');
+            document.getElementById('resultsModal').classList.remove('flex');
+        }
+
+        // --- DOCX GENERATION ---
+
+        function generateDocx() {
+            const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, HeadingLevel, AlignmentType } = docx;
+            const studentName = document.getElementById('studentName').value || "Unknown Student";
+            const studentId = document.getElementById('studentId').value || "N/A";
+
+            // Create Table Rows for results
+            const rows = [
+                new TableRow({
+                    children: [
+                        new TableCell({ children: [new Paragraph({ text: "Q#", bold: true })], width: { size: 10, type: WidthType.PERCENTAGE } }),
+                        new TableCell({ children: [new Paragraph({ text: "Question", bold: true })], width: { size: 40, type: WidthType.PERCENTAGE } }),
+                        new TableCell({ children: [new Paragraph({ text: "Your Answer", bold: true })], width: { size: 25, type: WidthType.PERCENTAGE } }),
+                        new TableCell({ children: [new Paragraph({ text: "Correct Key", bold: true })], width: { size: 25, type: WidthType.PERCENTAGE } }),
+                        new TableCell({ children: [new Paragraph({ text: "Result", bold: true })], width: { size: 10, type: WidthType.PERCENTAGE } }),
+                    ],
+                })
+            ];
+
+            gradingResults.details.forEach(d => {
+                rows.push(
+                    new TableRow({
+                        children: [
+                            new TableCell({ children: [new Paragraph(d.id.toString())] }),
+                            new TableCell({ children: [new Paragraph(d.q)] }),
+                            new TableCell({ children: [new Paragraph(d.user)] }),
+                            new TableCell({ children: [new Paragraph(d.correct)] }),
+                            new TableCell({ children: [new Paragraph({ text: d.isCorrect ? "✓" : "X", color: d.isCorrect ? "008000" : "FF0000" })] }),
+                        ],
+                    })
+                );
+            });
+
+            const doc = new Document({
+                sections: [{
+                    properties: {},
+                    children: [
+                        new Paragraph({ text: "Grade 9 Fuel Energy - Exam Report", heading: HeadingLevel.TITLE, alignment: AlignmentType.CENTER }),
+                        new Paragraph({ text: "" }), // Spacer
+                        new Paragraph({ text: `Student Name: ${studentName}` }),
+                        new Paragraph({ text: `Student ID: ${studentId}` }),
+                        new Paragraph({ text: `Date: ${new Date().toLocaleDateString()}` }),
+                        new Paragraph({ text: "" }),
+                        new Paragraph({ text: `FINAL SCORE: ${gradingResults.totalScore}%`, bold: true, size: 28 }),
+                        new Paragraph({ text: `MCQ: ${gradingResults.mcqScore}/25 | Open-Ended: ${gradingResults.openScore}/15` }),
+                        new Paragraph({ text: "" }),
+                        new Paragraph({ text: "Detailed Breakdown", heading: HeadingLevel.HEADING_2 }),
+                        new Table({
+                            rows: rows,
+                            width: { size: 100, type: WidthType.PERCENTAGE }
+                        })
+                    ],
+                }],
+            });
+
+            Packer.toBlob(doc).then(blob => {
+                saveAs(blob, `${studentName.replace(/\s/g, '_')}_FuelEnergy_Exam.docx`);
+            });
+        }
+
+        // Initialize
+        window.onload = init;
+
+    </script>
+</body>
+</html>
